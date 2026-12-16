@@ -36,6 +36,8 @@ async function list(): Promise<Fleet> {
   return { chats, agents: agents.map((id) => ({ id, name: id, supported: true })), writable: true };
 }
 async function models(agent: string): Promise<Model[]> {
+  // Kimi supports chat handoff but exposes no launch-time model catalog.
+  if (agent === "kimi") return [];
   const data = await cli<{ models: { id: string; efforts?: { value: string }[] }[] }>([
     "agent",
     "models",
@@ -44,7 +46,7 @@ async function models(agent: string): Promise<Model[]> {
   ]);
   return data.models.map((m) => ({ id: m.id, efforts: m.efforts?.map((e) => e.value) ?? [] }));
 }
-async function stage({ before, target }: Change) {
+async function stage({ before, target, wholeBot }: Change) {
   const args = [
     "bot",
     "chats",
@@ -52,7 +54,9 @@ async function stage({ before, target }: Change) {
     "--chat",
     before.id,
     "--revision",
-    before.revision!,
+    wholeBot ? before.botRevision! : before.revision!,
+    "--scope",
+    wholeBot ? "bot" : "chat",
     "--agent",
     target.agent,
   ];
@@ -81,7 +85,13 @@ export default function activate(orca: OrcaWorkerApi) {
         async (change) => {
           if (Date.now() > deadline) return { id: change.before.id, status: "failed" };
           const { agent, model, effort } = change.target;
-          if (model || effort) {
+          const existing = snapshot.chats.find((c) => c.id === change.before.id)?.current;
+          const retained =
+            change.wholeBot &&
+            existing?.agent === agent &&
+            existing.model === model &&
+            existing.effort === effort;
+          if ((model || effort) && !retained) {
             if (!catalog.has(agent)) catalog.set(agent, await models(agent));
             const item = catalog.get(agent)?.find((m) => m.id === model);
             if (!item || (effort && !item.efforts.includes(effort)))

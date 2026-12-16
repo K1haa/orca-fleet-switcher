@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "orca-fleet-switcher",
   "name": "Fleet Switcher",
-  "version": "0.1.0",
-  "description": "Preview and stage provider changes for selected bot chats and group members.",
+  "version": "0.2.0",
+  "description": "Switch providers for a team of local bots, a single conversation or one group member.",
   "engines": {
     "orca": ">=1.4.246"
   },
@@ -23,7 +23,7 @@
     "commands": [
       {
         "id": "fleet.refresh",
-        "title": "Fleet Switcher \u2014 Refresh open panels"
+        "title": "Fleet Switcher — Refresh open panels"
       }
     ],
     "keybindings": [

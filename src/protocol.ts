@@ -5,6 +5,11 @@ export type Chat = {
   bot: string;
   name: string;
   scope: Scope;
+  avatar?: string;
+  defaults?: Choice;
+  botRevision?: string;
+  projectName?: string;
+  roomName?: string;
   room?: string;
   project?: string;
   active?: string;
@@ -14,7 +19,7 @@ export type Chat = {
 };
 export type Provider = { id: string; name: string; supported: boolean };
 export type Fleet = { chats: Chat[]; agents: Provider[]; writable: boolean };
-export type Change = { before: Chat; target: Choice };
+export type Change = { wholeBot?: boolean; before: Chat; target: Choice };
 export type Outcome = {
   id: string;
   status: "applied" | "busy" | "stale" | "unsupported" | "unchanged" | "unknown" | "failed";

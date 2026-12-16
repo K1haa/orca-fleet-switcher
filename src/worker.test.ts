@@ -54,3 +54,28 @@ test("skips active sessions and stops on uncertain delivery", async () => {
     { id: "1", status: "unknown" },
   ]);
 });
+
+test("bot scope syncs a staged choice, guards group activity and checks the whole revision", () => {
+  const staged: Chat = {
+    ...home,
+    defaults: { agent: "a" },
+    current: { agent: "b" },
+    botRevision: "bot-1",
+  };
+  const change = { ...plan(staged), wholeBot: true };
+  const snapshot = { ...fleet, chats: [staged, room] };
+  assert.equal(validate(snapshot, change), undefined);
+  assert.equal(
+    validate({ ...snapshot, chats: [staged, { ...room, state: "busy" }] }, change),
+    "busy",
+  );
+  assert.equal(
+    validate({ ...snapshot, chats: [{ ...staged, botRevision: "bot-2" }] }, change),
+    "stale",
+  );
+  assert.equal(
+    validate({ ...snapshot, chats: [{ ...staged, defaults: { agent: "b" } }] }, change),
+    "unchanged",
+  );
+  assert.equal(validate(snapshot, plan(staged)), "unchanged");
+});

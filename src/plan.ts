@@ -17,6 +17,27 @@ export function validate(fleet: Fleet, change: Change): Outcome["status"] | unde
     return "stale";
   if (!fleet.writable || !fleet.agents.some((a) => a.id === target.agent && a.supported))
     return "unsupported";
+  if (change.wholeBot) {
+    if (
+      chat.scope !== "home" ||
+      !chat.botRevision ||
+      chat.botRevision !== before.botRevision ||
+      !chat.defaults
+    )
+      return "stale";
+    const rows = fleet.chats.filter((c) => c.bot === chat.bot);
+    if (rows.some((c) => c.state !== "idle")) return "busy";
+    if (
+      [chat.defaults, ...rows.map((c) => c.current)].every(
+        (c) =>
+          c.agent === target.agent &&
+          (!target.model || c.model === target.model) &&
+          (!target.effort || c.effort === target.effort),
+      )
+    )
+      return "unchanged";
+    return;
+  }
   if (
     chat.current.agent === target.agent &&
     (!target.model || target.model === chat.current.model) &&
@@ -63,6 +84,7 @@ export function reverse(changes: Change[], results: Outcome[]): Change[] {
     const change = changes.find((c) => c.before.id === id);
     if (
       !change ||
+      change.wholeBot ||
       status !== "applied" ||
       !after ||
       after.id !== id ||

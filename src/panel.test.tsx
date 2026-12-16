@@ -13,12 +13,13 @@ test("reading a fleet never sends a change", async () => {
     },
   });
   const view = await mount(panel, { host });
-  await view.press({ text: "Refresh fleet" });
+  await view.press({ text: "Обновить" });
+  await view.press({ text: "Чаты" });
   assert.equal(mutations, 0);
   assert.equal(view.errors.length, 0);
 });
 
-test("preview and cancel keep every chat intact, confirm sends only the chosen room", async () => {
+test("filtering selects only the chosen room and switching requires a click", async () => {
   const changes: string[] = [];
   const chat = {
     id: "home",
@@ -51,15 +52,88 @@ test("preview and cancel keep every chat intact, confirm sends only the chosen r
     },
   });
   const view = await mount(panel, { host });
-  await view.press({ text: "Refresh fleet" });
-  await view.select({ label: "Chat type" }, "group");
-  await view.select({ label: "Switch to" }, "kimi");
-  await view.press({ text: "Toggle all visible" });
-  await view.press({ text: "Preview" });
-  await view.press({ text: "Cancel" });
+  await view.press({ text: "Обновить" });
+  await view.press({ text: "Чаты" });
+  await view.select({ label: "Тип чата" }, "group");
+  await view.toggle({ label: "Все свободные чаты" });
+  await view.select({ label: "Провайдер" }, "kimi");
   assert.deepEqual(changes, []);
-  await view.press({ text: "Preview" });
-  await view.press({ text: "Confirm" });
+  await view.press({ text: "Переключить чаты · 1" });
   assert.deepEqual(changes, ["room"]);
   assert.equal(view.errors.length, 0);
+});
+test("individual Cursor selection keeps model and effort and skips other bots", async () => {
+  const chat = {
+    bot: "a",
+    id: "h",
+    name: "QA",
+    scope: "home" as const,
+    current: { agent: "codex" },
+    state: "idle" as const,
+    revision: "rev",
+  };
+  const applied: unknown[] = [];
+  const host = mockHost({
+    requests: {
+      "fleet.list": () => ({
+        agents: [{ id: "cursor", name: "Cursor", supported: true }],
+        chats: [chat, { ...chat, bot: "b", name: "Dev", id: "other", state: "busy" as const }],
+        writable: true,
+      }),
+      "fleet.models": () => [
+        { id: "default", efforts: [] },
+        { id: "model", efforts: ["low"] },
+      ],
+      "fleet.apply": ({ changes }) => {
+        applied.push(...changes);
+        return [];
+      },
+    },
+  });
+  const view = await mount(panel, { host });
+  await view.press({ text: "Обновить" });
+  await view.press({ text: "Чаты" });
+  await view.toggle({ label: "QA · Основной чат" });
+  await view.select({ label: "Провайдер" }, "cursor");
+  await view.select({ label: "Модель" }, "model");
+  await view.select({ label: "Рассуждения" }, "low");
+  await view.press({ text: "Переключить чаты · 1" });
+  assert.deepEqual(applied, [
+    { before: chat, target: { agent: "cursor", model: "model", effort: "low" } },
+  ]);
+});
+
+test("bot mode submits one home per bot even when it has a group chat", async () => {
+  const home = {
+    bot: "a",
+    id: "home",
+    scope: "home" as const,
+    name: "QA",
+    revision: "rev",
+    botRevision: "groupRev",
+    state: "idle" as const,
+    current: { agent: "kimi" },
+    defaults: { agent: "codex" },
+  };
+  const applied: unknown[] = [];
+  const host = mockHost({
+    requests: {
+      "fleet.list": () => ({
+        chats: [home, { ...home, scope: "group", room: "room", id: "member" }],
+        agents: [{ id: "kimi", name: "Kimi", supported: true }],
+        writable: true,
+      }),
+      "fleet.models": () => [],
+      "fleet.apply": ({ changes }) => {
+        applied.push(...changes);
+        return [];
+      },
+    },
+  });
+  const view = await mount(panel, { host });
+  await view.press({ text: "Обновить" });
+  await view.toggle({ label: "Все свободные боты" });
+  await view.select({ label: "Провайдер" }, "kimi");
+  await view.press({ text: "Переключить ботов · 1" });
+  assert.deepEqual(applied, [{ before: home, wholeBot: true, target: { agent: "kimi" } }]);
 });

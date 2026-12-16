@@ -1,25 +1,81 @@
-# Fleet Switcher for Orca
+<h1 align="center">Fleet Switcher for Orca</h1>
+<p align="center">Change providers for your whole team or just one bot in a group chat.</p>
+<p align="center">
+  <a href="https://github.com/K1haa/orca-fleet-switcher/releases/tag/v0.2.0">v0.2.0</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="https://github.com/stablyai/orca/pull/71503">Orca integration</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
 
-Choose the provider for the next ordinary message in selected local bot chats. Filter by bound project, Home, side chat or group room. Select one participant, several, or all visible rows. Review the provider, model and effort before confirming.
+<p align="center"><img src="docs/images/bots.png" width="562" alt="Fleet Switcher shows Researcher on Kimi and Reviewer on OpenCode"></p>
 
-**Requires both the Orca runtime and CLI with `orca bot chats targets` and `orca bot chats stage`.** Check both commands with `--help`. The [Orca development branch](https://github.com/K1haa/orca/tree/feat/bot-chat-provider-switch) includes them. A stock build without these commands cannot switch chats through this panel.
+> [!IMPORTANT]
+> Both the Orca app and its CLI need the changes in [Orca PR #71503](https://github.com/stablyai/orca/pull/71503). The [development branch](https://github.com/K1haa/orca/tree/feat/bot-chat-provider-switch) includes them. The version number alone cannot confirm compatibility.
 
-## Try it
+## Choose the scope
 
-1. Use an isolated development profile and its matching Orca CLI. Run `orca bot chats targets --json` to check local support.
-2. Run `orca plugin install K1haa/orca-fleet-switcher`. Review the source and requested access before approving the exact fingerprint shown by Orca. For development, use `orca plugin dev load .` in this repository.
-3. Open **Fleet Switcher** and press **Refresh fleet**. The shortcut Cmd+Option+Shift+F on macOS or Ctrl+Alt+Shift+F on other platforms refreshes open panels. It never applies changes.
-4. Select a room or project and the chats to change. Pick a provider. Model and effort are optional when the host supports discovery. Save frequently used choices as presets. **Preview** shows the affected sessions. **Confirm** stages the selection. The RU/EN control switches the panel language.
-5. Send a new message in the original chat when ready. After a usage limit, check what was already done before asking the bot to continue. Provider-specific retry, auto-continue and internal continuation can stay with the old provider.
+| Move the team to Codex | Switch only Reviewer to Cursor |
+| --- | --- |
+| <img src="docs/images/team.png" alt="Both idle bots selected for Codex with medium effort" width="420"> | <img src="docs/images/room.png" alt="Only Reviewer selected in the Obsidian QA group" width="420"> |
+| **Bots** updates each selected bot’s default and stages the change across its open local chats. A busy chat blocks that bot. | **Chats** lets you pick individual conversations. Selecting Reviewer in this group leaves its Home and Researcher unchanged. |
 
-## Scope and privacy
+Switching sends no message. **Send a new message in the same conversation** to use the new provider. If a quota interrupted work, ask the bot to check the last completed step before continuing. Retry and automatic continuation may still use the original provider.
 
-- The plugin is a trusted worker running with your OS account privileges. It invokes the local Orca CLI with argument arrays, reads chat metadata and queries model catalogs on demand. A provider may contact its service for discovery. No transcript, credentials or project files are stored by this plugin. Only language and presets persist.
-- Switching can share conversation context with another provider on the next send. Select providers authorized for that project. Orca handles the handoff inside the same session. Private provider state, complete transcript transfer and automatic resumption are not guaranteed.
-- Home changes can affect later chats and automations. A room selection applies to that local member session only. Remote members, closed chats, other users' Homes and terminal-only agents are outside scope. Project filters use bound project IDs. A side chat is distinguished by its session suffix.
-- This is a cross-provider tool. Use the native picker for same-provider model changes. A staged choice is not a successful model invocation. The host can still refuse the switch at send time.
-- Changes run sequentially. Busy, stale or unavailable rows are skipped. An unknown outcome stops the batch. Refresh and review before retrying. **Preview reversal** applies only to confirmed changes in the last batch with unchanged revisions. It cannot undo a message or restore a previous provider's private state.
+## Installation
+
+Check the CLI paired with your running Orca app. The stage command must support `--scope bot`.
+
+```sh
+orca bot chats targets --json
+orca bot chats stage --help
+```
+
+Install the tagged version from GitHub.
+
+```sh
+orca plugin install K1haa/orca-fleet-switcher@v0.2.0
+```
+
+Orca asks you to approve a **trusted worker**. Review the source and permissions, then rerun the command with the exact `--approve <fingerprint>` shown by your CLI. The worker runs with your operating system account’s privileges.
+
+## First switch
+
+1. Open **Fleet Switcher**. Choose **Bots** for defaults or **Chats** for individual sessions.
+2. Click **Change** on one row or select several checkboxes. Check the names and count.
+3. Choose a different provider. Set a model and effort when available. **Save preset** keeps a combination for later.
+4. Click **Switch bots** or **Switch chats**. Check the results, then return to the original chat to continue.
+
+<details>
+<summary>How to tell Home and group sessions apart</summary>
+
+<img src="docs/images/chats.png" width="562" alt="Two Home sessions and two participants in Fleet · Obsidian QA">
+
+Each row pairs a bot with a conversation. Filter by chat type to narrow the list. Changing Home can affect future chats and automations. Group changes apply only to the selected local member. Remote members, closed chats, other owners’ Homes and terminal-only agents are outside this panel’s scope.
+
+</details>
+
+Use **Refresh** after changes in another window. On macOS, **⌘ ⇧ ⌥ F** refreshes open panels. The panel supports English and Russian.
+
+For a single bot, the companion Orca change also adds **Switch provider…** to the sidebar context menu. That shortcut works independently of the plugin. Use Orca’s model picker for changes within one provider.
+
+## Privacy and recovery
+
+- **History.** Orca may share prior conversation context with the next provider. Choose a provider authorized for the project. Complete transcripts, private provider state and automatic resumption are not guaranteed.
+- **Storage.** The worker calls the local Orca CLI, reads chat metadata and requests model lists on demand. Discovery may contact the provider. The plugin saves only language and presets.
+- **Partial changes.** Changes run sequentially. Busy, stale or unavailable targets can be skipped. An uncertain result stops the batch. Refresh before retrying. Earlier successful changes can remain in effect.
+- **Reversal.** In Chats, **Review reversal** covers confirmed changes from the latest batch whose revisions still match. It cannot recall messages. A staged choice can still fail on the next send.
 
 ## Development
 
-Use Node 24 and a matching Orca CLI. Run `npm ci`, `orca plugin types .`, `npm test`, `npm run check` and `orca plugin validate .`. No build step is required. Tests use synthetic data. Tested on Apple Silicon macOS. Windows and Linux remain unverified.
+Use Node.js 24 and a matching Orca CLI with an isolated development profile.
+
+```sh
+npm ci
+orca plugin types .
+npm test
+npm run check
+orca plugin validate .
+orca plugin dev load .
+```
+
+Tests use synthetic data. Verified on macOS with Apple Silicon. Windows and Linux remain unverified.
