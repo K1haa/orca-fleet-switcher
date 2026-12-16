@@ -1,0 +1,42 @@
+{
+  "manifestVersion": 2,
+  "id": "orca-fleet-switcher",
+  "name": "Fleet Switcher",
+  "version": "0.1.0",
+  "description": "Preview and stage provider changes for selected bot chats and group members.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "orca-fleet-switcher",
+        "title": "Fleet Switcher",
+        "icon": "blocks",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "fleet.refresh",
+        "title": "Fleet Switcher \u2014 Refresh open panels"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "fleet.refresh",
+        "key": "Mod+Shift+Alt+F",
+        "when": "global"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    }
+  ]
+}
