@@ -79,3 +79,11 @@ test("bot scope syncs a staged choice, guards group activity and checks the whol
   );
   assert.equal(validate(snapshot, plan(staged)), "unchanged");
 });
+
+test("a retained effort alone does not reapply a completed provider switch", () => {
+  const current = { agent: "b", effort: "low" };
+  const before = { ...home, defaults: current, current, botRevision: "r" };
+  const change = { before, target: { agent: "b", effort: "high" }, wholeBot: true };
+  assert.equal(validate({ ...fleet, chats: [before, room] }, change), undefined);
+  assert.equal(validate({ ...fleet, chats: [before, { ...room, current }] }, change), "unchanged");
+});

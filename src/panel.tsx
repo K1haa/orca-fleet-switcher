@@ -218,6 +218,16 @@ export default function Panel() {
         options={available.map((a) => ({ value: a.id, label: agentName(a.id) }))}
         onChange={(v) => pick(v)}
       />
+      {whole && t.agent && selected.some((bot) =>
+        all.some((c) => c.bot === bot.bot && (c.current.agent === t.agent || c.active === t.agent)),
+      ) && (
+        <Text muted>
+          {tr(
+            "Chats already on this provider keep their settings. Change those in the chat picker.",
+            "Чаты на этом провайдере сохранят настройки. Изменить их можно в самом чате.",
+          )}
+        </Text>
+      )}
       {list.length > 0 && (
         <Select
           label={tr("Model", "Модель")}
@@ -468,8 +478,11 @@ export default function Panel() {
         </Card>
       )}
       {read(result).map((r) => (
-        <Text key={r.id} tone={r.status === "applied" ? "success" : "warning"}>
+        <Text key={r.id} tone={r.status === "applied" && !r.retainedOptions ? "success" : "warning"}>
           {(all.find((c) => c.id === r.id)?.name || tr("Chat", "Чат")) + " · " + state(r.status)}
+          {r.retainedOptions
+            ? tr(" · Chats keeping their model or effort: ", " · Чатов с прежней моделью или уровнем рассуждений: ") + r.retainedOptions
+            : ""}
         </Text>
       ))}
     </Stack>

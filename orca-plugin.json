@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orca-fleet-switcher",
   "name": "Fleet Switcher",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Switch providers for a team of local bots, a single conversation or one group member.",
   "engines": {
     "orca": ">=1.4.246"

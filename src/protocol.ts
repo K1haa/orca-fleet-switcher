@@ -24,6 +24,7 @@ export type Outcome = {
   id: string;
   status: "applied" | "busy" | "stale" | "unsupported" | "unchanged" | "unknown" | "failed";
   after?: Chat;
+  retainedOptions?: number;
 };
 export type Model = { id: string; efforts: string[] };
 declare module "orca" {

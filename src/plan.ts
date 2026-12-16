@@ -27,14 +27,7 @@ export function validate(fleet: Fleet, change: Change): Outcome["status"] | unde
       return "stale";
     const rows = fleet.chats.filter((c) => c.bot === chat.bot);
     if (rows.some((c) => c.state !== "idle")) return "busy";
-    if (
-      [chat.defaults, ...rows.map((c) => c.current)].every(
-        (c) =>
-          c.agent === target.agent &&
-          (!target.model || c.model === target.model) &&
-          (!target.effort || c.effort === target.effort),
-      )
-    )
+    if (chat.defaults.agent === target.agent && rows.every((c) => c.current.agent === target.agent))
       return "unchanged";
     return;
   }

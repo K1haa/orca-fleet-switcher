@@ -1,7 +1,7 @@
 <h1 align="center">Fleet Switcher for Orca</h1>
 <p align="center">Change providers for your whole team or just one bot in a group chat.</p>
 <p align="center">
-  <a href="https://github.com/K1haa/orca-fleet-switcher/releases/tag/v0.2.0">v0.2.0</a> ·
+  <a href="https://github.com/K1haa/orca-fleet-switcher/releases/tag/v0.2.1">v0.2.1</a> ·
   <a href="#installation">Installation</a> ·
   <a href="https://github.com/stablyai/orca/pull/71503">Orca integration</a> ·
   <a href="LICENSE">MIT</a>
@@ -19,6 +19,8 @@
 | <img src="docs/images/team.png" alt="Both idle bots selected for Codex with medium effort" width="420"> | <img src="docs/images/room.png" alt="Only Reviewer selected in the Obsidian QA group" width="420"> |
 | **Bots** updates each selected bot’s default and stages the change across its open local chats. A busy chat blocks that bot. | **Chats** lets you pick individual conversations. Selecting Reviewer in this group leaves its Home and Researcher unchanged. |
 
+**Mixed teams.** If Researcher already runs Codex at low effort and Reviewer runs Kimi, switching both to Codex at high effort keeps Researcher’s existing chat at low effort. Reviewer gets the new setting. The bot defaults reflect your selection. The result shows how many chats kept different settings on a compatible Orca build. Use the native chat picker to adjust those chats.
+
 Switching sends no message. **Send a new message in the same conversation** to use the new provider. If a quota interrupted work, ask the bot to check the last completed step before continuing. Retry and automatic continuation may still use the original provider.
 
 ## Installation
@@ -33,7 +35,7 @@ orca bot chats stage --help
 Install the tagged version from GitHub.
 
 ```sh
-orca plugin install K1haa/orca-fleet-switcher@v0.2.0
+orca plugin install K1haa/orca-fleet-switcher@v0.2.1
 ```
 
 Orca asks you to approve a **trusted worker**. Review the source and permissions, then rerun the command with the exact `--approve <fingerprint>` shown by your CLI. The worker runs with your operating system account’s privileges.
